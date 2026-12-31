@@ -4,6 +4,10 @@ Alta, consulta, edición y baja de empleados, con una API en **.NET 10**, una pa
 
 **Lopez Perez Brian Jovany** · [brayan002150@gmail.com](mailto:brayan002150@gmail.com) · [github.com/ElBrAyAn1967/registro-empleados](https://github.com/ElBrAyAn1967/registro-empleados)
 
+**[Ver la pantalla en línea](https://registro-empleados-wheat.vercel.app)**, sin instalar nada. Es una demostración con datos de ejemplo en el navegador; no usa la API ni la base. El programa completo se levanta con los pasos de abajo.
+
+**Contenido:** [Los archivos](#los-archivos) · [Levantarlo con Docker](#levantarlo-con-docker) · [Levantarlo a mano](#levantarlo-a-mano) · [Arquitectura](#arquitectura) · [La API](#la-api) · [Decisiones](#decisiones) · [Seguridad](#seguridad-y-datos-personales) · [Pruebas](#pruebas) · [Si algo falla](#si-algo-falla)
+
 | Lo que pide la prueba | Dónde está |
 |---|---|
 | Tabla `Empleados` con sus cinco campos | [`base-de-datos/01-esquema-y-datos.sql`](base-de-datos/01-esquema-y-datos.sql) |
@@ -14,6 +18,16 @@ Alta, consulta, edición y baja de empleados, con una API en **.NET 10**, una pa
 | Respaldo y script con registros | [`base-de-datos/`](base-de-datos/), con 5 empleados inventados |
 
 Capturas: [lista](docs/capturas/lista.png) · [formulario](docs/capturas/formulario.png) · [celular](docs/capturas/celular.png) · [tema oscuro](docs/capturas/eliminar-oscuro.png)
+
+## Los archivos
+
+| Archivo | Qué hacer con él |
+|---|---|
+| `proyecto.zip` | Descomprímalo. Crea la carpeta `registro-empleados`, y **desde ella se escriben todas las órdenes de este documento** |
+| `basedatos.zip` | Los dos scripts y el respaldo. Son los mismos que ya vienen en `registro-empleados/base-de-datos`; va aparte para revisar solo la base |
+| `README.md` | Este documento, que también está dentro del proyecto. Los enlaces a archivos funcionan ahí y en GitHub |
+
+Si prefiere GitHub: `git clone https://github.com/ElBrAyAn1967/registro-empleados.git`
 
 ## Levantarlo con Docker
 
@@ -99,6 +113,70 @@ npm run dev
 
 Abra **http://localhost:5173**.
 
+## Arquitectura
+
+Cuatro capas, cada una en su proyecto. Las dependencias apuntan hacia adentro: el dominio no conoce ni la web ni la base.
+
+```
+ Pantalla (React)  ──HTTP──►  Api  ──►  Aplicacion  ──►  Dominio
+                                             ▲
+                              SQL Server ◄── Infraestructura
+```
+
+Cada proyecto solo puede usar los que declara: si alguien mezcla las capas, no compila.
+
+### Las carpetas
+
+```
+registro-empleados/
+├── base-de-datos/                          los dos scripts y el respaldo .bak
+├── src/
+│   ├── RegistroEmpleados.Dominio/          qué es un empleado válido
+│   ├── RegistroEmpleados.Aplicacion/       las cinco operaciones y qué necesitan de la base
+│   ├── RegistroEmpleados.Infraestructura/  habla con SQL Server (Entity Framework)
+│   └── RegistroEmpleados.Api/
+│       ├── Controllers/                    las direcciones de la API
+│       ├── Errores/                        convierte cada falla en una respuesta clara
+│       ├── Proteccion/                     límites, encabezados, registro y salud
+│       └── Program.cs                      el arranque: conecta todo
+├── web/src/                                la pantalla: un archivo por componente
+│   └── api/                                lo único que habla con el servidor
+├── pruebas/
+│   ├── RegistroEmpleados.Unitarias/        reglas y operaciones, sin base de datos
+│   ├── RegistroEmpleados.Api.Pruebas/      lo que responde la API, sin base de datos
+│   └── RegistroEmpleados.Integracion/      contra un SQL Server real
+├── docker/                                 guiones que preparan la base en Docker
+├── Dockerfile  ·  compose.yaml             para levantarlo todo con un comando
+├── docs/capturas/                          imágenes de la pantalla
+├── .github/workflows/                      las pruebas que corren en GitHub con cada cambio
+└── Directory.*.props  ·  global.json       versiones y reglas comunes a todos los proyectos
+```
+
+### Dónde encontrar cada cosa
+
+| Si busca… | Está en |
+|---|---|
+| Las reglas de cada campo y sus mensajes | [`Dominio/DatosEmpleado.cs`](src/RegistroEmpleados.Dominio/DatosEmpleado.cs) |
+| Los pasos de crear, actualizar y eliminar | [`Aplicacion/ServicioEmpleados.cs`](src/RegistroEmpleados.Aplicacion/ServicioEmpleados.cs) |
+| Las consultas a la base | [`Infraestructura/RepositorioEmpleados.cs`](src/RegistroEmpleados.Infraestructura/RepositorioEmpleados.cs) |
+| Las direcciones y sus códigos | [`Api/Controllers/EmpleadosController.cs`](src/RegistroEmpleados.Api/Controllers/EmpleadosController.cs) |
+| Los textos de los errores | [`Api/Errores/Problema.cs`](src/RegistroEmpleados.Api/Errores/Problema.cs) |
+| Los límites de tamaño, tiempo y peticiones | [`Api/Proteccion/Limites.cs`](src/RegistroEmpleados.Api/Proteccion/Limites.cs) |
+| La cadena de conexión | [`Api/appsettings.Development.json`](src/RegistroEmpleados.Api/appsettings.Development.json) |
+| La tabla y la regla de nombres repetidos | [`base-de-datos/01-esquema-y-datos.sql`](base-de-datos/01-esquema-y-datos.sql) |
+| La pantalla principal | [`web/src/RegistroEmpleados.tsx`](web/src/RegistroEmpleados.tsx) |
+| El formulario | [`web/src/FormularioEmpleado.tsx`](web/src/FormularioEmpleado.tsx) |
+| Las peticiones de la pantalla | [`web/src/api/empleados.ts`](web/src/api/empleados.ts) |
+
+### Qué pasa al guardar un empleado
+
+1. **[`FormularioEmpleado.tsx`](web/src/FormularioEmpleado.tsx)** revisa que no falte ningún dato.
+2. **[`empleados.ts`](web/src/api/empleados.ts)** manda la petición a la API.
+3. **[`EmpleadosController.cs`](src/RegistroEmpleados.Api/Controllers/EmpleadosController.cs)** la recibe y se la pasa al servicio. No decide nada.
+4. **[`ServicioEmpleados.cs`](src/RegistroEmpleados.Aplicacion/ServicioEmpleados.cs)** pide validar los datos a **[`DatosEmpleado.cs`](src/RegistroEmpleados.Dominio/DatosEmpleado.cs)**. Si algo está mal, regresa con un mensaje por campo.
+5. **[`RepositorioEmpleados.cs`](src/RegistroEmpleados.Infraestructura/RepositorioEmpleados.cs)** lo escribe en SQL Server, donde la tabla vuelve a comprobar las reglas.
+6. El controlador responde 201, 400 o 409, y la pantalla muestra el resultado y vuelve a leer la lista.
+
 ## La API
 
 | Operación | Bien | Si no se puede |
@@ -116,21 +194,6 @@ curl -X POST http://localhost:5080/api/empleados -H "Content-Type: application/j
 Los errores usan el formato estándar `application/problem+json`, con un mensaje por campo y un número de rastreo que también queda en el registro.
 
 **Reglas.** Todos los campos son obligatorios. El teléfono lleva 10 dígitos, o empieza con `+` y su clave si es de otro país. La fecha va de 1900 a un año después de hoy. El nombre no se repite, aunque cambien el teléfono, las mayúsculas, los acentos o el orden de las palabras: «Ana López Paz» y «lopez paz ana» son la misma persona.
-
-## Cómo está organizado
-
-```
-base-de-datos/                        scripts y respaldo
-src/
-  RegistroEmpleados.Dominio/          qué es un empleado válido; no depende de nada
-  RegistroEmpleados.Aplicacion/       las operaciones; solo conoce al dominio
-  RegistroEmpleados.Infraestructura/  habla con SQL Server, con Entity Framework Core
-  RegistroEmpleados.Api/              recibe, delega y responde
-web/                                  la pantalla
-pruebas/                              unitarias, de la API y de integración
-```
-
-Cada capa solo puede usar las que declara: si alguien las mezcla, no compila.
 
 ## Decisiones
 
@@ -152,15 +215,29 @@ Cada capa solo puede usar las que declara: si alguien las mezcla, no compila.
 
 ## Pruebas
 
+| Qué prueban | Cuántas | Qué necesitan |
+|---|---|---|
+| Reglas y operaciones | 117 | solo .NET |
+| Lo que responde la API | 105 | solo .NET |
+| Integración, con un SQL Server real | 58 | Docker encendido |
+| La pantalla | 85 | solo Node |
+
 ```
-dotnet test --project pruebas/RegistroEmpleados.Unitarias       117, sin nada más
-dotnet test --project pruebas/RegistroEmpleados.Api.Pruebas     105, sin nada más
-dotnet test --project pruebas/RegistroEmpleados.Integracion     58, con Docker encendido
+dotnet test --project pruebas/RegistroEmpleados.Unitarias
+dotnet test --project pruebas/RegistroEmpleados.Api.Pruebas
+dotnet test --project pruebas/RegistroEmpleados.Integracion
 ```
 
 Las de integración levantan su propio SQL Server. Sin Docker pueden usar uno existente, con su cadena de administrador en la variable `PRUEBAS_SQLSERVER`: crean una base con otro nombre y la borran al terminar.
 
-En `web/`: `npm test` corre 85 pruebas y `npm run revisar` revisa el estilo y los tipos.
+Las de la pantalla se corren dentro de `web/`, después de `npm ci`:
+
+```
+npm test
+npm run revisar
+```
+
+La segunda revisa el estilo y los tipos.
 
 ## Si algo falla
 
