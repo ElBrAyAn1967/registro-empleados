@@ -1,0 +1,8 @@
+<!-- Las cinco operaciones. Solo conoce al Dominio; no sabe de HTTP ni de SQL Server. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../RegistroEmpleados.Dominio/RegistroEmpleados.Dominio.csproj" />
+  </ItemGroup>
+
+</Project>

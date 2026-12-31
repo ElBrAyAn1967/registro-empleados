@@ -1,0 +1,14 @@
+# Solo entra lo que se usa para construir.
+*
+!.editorconfig
+!global.json
+!Directory.Build.props
+!Directory.Packages.props
+!base-de-datos/*.sql
+!docker
+!src
+!web
+**/bin
+**/obj
+**/dist
+**/node_modules

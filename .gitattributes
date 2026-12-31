@@ -1,0 +1,5 @@
+# Un guion de bash con saltos de línea de Windows no corre dentro de Linux.
+*.sh text eol=lf
+
+# El respaldo es un archivo binario: git no debe tocarlo.
+*.bak binary

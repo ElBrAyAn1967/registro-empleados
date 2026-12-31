@@ -1,0 +1,27 @@
+<!-- Contra un SQL Server de verdad. Necesita Docker, o un servidor propio en la variable PRUEBAS_SQLSERVER. -->
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers.MsSql" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/RegistroEmpleados.Api/RegistroEmpleados.Api.csproj" />
+    <ProjectReference Include="../../src/RegistroEmpleados.Aplicacion/RegistroEmpleados.Aplicacion.csproj" />
+    <ProjectReference Include="../../src/RegistroEmpleados.Dominio/RegistroEmpleados.Dominio.csproj" />
+    <ProjectReference Include="../../src/RegistroEmpleados.Infraestructura/RegistroEmpleados.Infraestructura.csproj" />
+  </ItemGroup>
+
+  <!-- Los mismos scripts que se entregan: si uno falla, fallan las pruebas. -->
+  <ItemGroup>
+    <Content Include="../../base-de-datos/*.sql" LinkBase="base-de-datos" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

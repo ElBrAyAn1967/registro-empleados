@@ -1,0 +1,384 @@
+/* Los colores, tamaños y espacios se definen una vez aquí. light-dark() elige según el tema del equipo. */
+:root {
+  color-scheme: light dark;
+  --fondo: light-dark(#f3f5f7, #11171c);
+  --superficie: light-dark(#ffffff, #1a2229);
+  --tinta: light-dark(#17212b, #e8edf1);
+  --tinta-suave: light-dark(#52606d, #a3b1bd);
+  --linea: light-dark(#d8dee4, #313c46);
+  --borde: light-dark(#7a8794, #7a8794);
+  --acento: light-dark(#0f5c6e, #7cc7d8);
+  --sobre-acento: light-dark(#ffffff, #0b1a1f);
+  --peligro: light-dark(#a82319, #ff9d92);
+  --sobre-peligro: light-dark(#ffffff, #2b0905);
+  --fondo-mal: light-dark(#fdeceb, #3a1a18);
+  --fondo-bien: light-dark(#e3f3ec, #15332a);
+  --radio: 0.5rem;
+  --espacio: 1rem;
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--tinta);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(1.375rem, 1.1rem + 1.4vw, 1.875rem);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+h1:focus {
+  outline: none;
+}
+
+h2 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+
+/* Controles */
+
+button,
+input {
+  min-height: 2.75rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  padding: 0 var(--espacio);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+button.peligro {
+  color: var(--peligro);
+}
+
+button.principal {
+  border-color: transparent;
+  background: var(--acento);
+  color: var(--sobre-acento);
+}
+
+button.principal.peligro {
+  background: var(--peligro);
+  color: var(--sobre-peligro);
+}
+
+input {
+  width: 100%;
+  padding: 0 0.75rem;
+}
+
+input[aria-invalid="true"] {
+  border: 2px solid var(--peligro);
+}
+
+/* Página */
+
+.registro {
+  display: grid;
+  gap: var(--espacio);
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: clamp(1rem, 4vw, 2.5rem) clamp(1rem, 4vw, 2rem);
+}
+
+.encabezado,
+.buscador,
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.encabezado {
+  justify-content: space-between;
+}
+
+.buscador input {
+  flex: 1 1 14rem;
+  max-width: 28rem;
+}
+
+.buscador label {
+  font-weight: 600;
+}
+
+.buscador p {
+  color: var(--tinta-suave);
+}
+
+.aviso {
+  padding: 0.75rem var(--espacio);
+  border-radius: var(--radio);
+  overflow-wrap: anywhere;
+}
+
+.aviso:empty {
+  display: none;
+}
+
+.aviso.bien {
+  background: var(--fondo-bien);
+}
+
+.aviso.mal {
+  background: var(--fondo-mal);
+}
+
+div.aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.vacio {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 3rem var(--espacio);
+  border: 1px dashed var(--borde);
+  border-radius: var(--radio);
+  color: var(--tinta-suave);
+  text-align: center;
+}
+
+.vacio h2 {
+  color: var(--tinta);
+}
+
+/* Pie: queda abajo aunque haya pocos empleados. */
+
+#raiz {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 100dvh;
+}
+
+.registro {
+  width: 100%;
+  align-content: start;
+}
+
+.autor {
+  padding: 1.25rem clamp(1rem, 4vw, 2rem);
+  border-top: 1px solid var(--linea);
+  background: var(--superficie);
+}
+
+.autor address {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  max-width: 68rem;
+  margin: 0 auto;
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+
+.autor a {
+  color: var(--acento);
+}
+
+/* Tabla */
+
+.empleados {
+  width: 100%;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  border-spacing: 0;
+  background: var(--superficie);
+}
+
+.empleados :is(th, td) {
+  padding: 0.625rem var(--espacio);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.empleados thead th {
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
+.empleados tbody :is(th, td) {
+  border-top: 1px solid var(--linea);
+}
+
+/* Lo justo para que solo se corte una palabra que de verdad no quepa. */
+.empleados tbody th,
+.empleados [data-dato="Puesto"] {
+  min-width: 11rem;
+}
+
+.empleados .cifras {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.empleados .acciones {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.empleados .acciones button {
+  margin-inline-start: 0.5rem;
+  border-color: var(--linea);
+}
+
+button:hover:not(:disabled),
+.empleados .acciones button:hover {
+  border-color: currentColor;
+}
+
+.empleados thead th:last-child {
+  text-align: end;
+}
+
+/* Cuando no caben cinco columnas, cada fila es una tarjeta con el nombre de cada dato. */
+@media (max-width: 60rem) {
+  .empleados,
+  .empleados tbody,
+  .empleados tr {
+    display: grid;
+  }
+
+  .empleados {
+    border: 0;
+    background: none;
+  }
+
+  .empleados tbody {
+    grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+    gap: 0.75rem;
+  }
+
+  .empleados thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .empleados tr {
+    align-content: start;
+    gap: 0.25rem;
+    padding: var(--espacio);
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    background: var(--superficie);
+  }
+
+  .empleados tbody :is(th, td) {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .empleados [data-dato] {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+  }
+
+  .empleados [data-dato]::before {
+    content: attr(data-dato);
+    color: var(--tinta-suave);
+  }
+
+  .empleados .acciones {
+    display: flex;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+  }
+
+  .empleados .acciones button {
+    flex: 1;
+    margin: 0;
+  }
+}
+
+/* Ventanas */
+
+dialog {
+  width: min(32rem, 100% - 2rem);
+  max-height: calc(100dvh - 2rem);
+  padding: 1.5rem;
+  border: 1px solid var(--linea);
+  border-radius: calc(var(--radio) * 1.5);
+  background: var(--superficie);
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: rgb(10 18 24 / 55%);
+}
+
+dialog[open],
+dialog form {
+  display: grid;
+  gap: var(--espacio);
+}
+
+.campo {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.campo label {
+  font-weight: 600;
+}
+
+.nota {
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.nota .error {
+  color: var(--peligro);
+  font-weight: 600;
+}
+
+.botones {
+  justify-content: flex-end;
+}
+
+.pregunta p {
+  flex: 1 1 100%;
+  font-weight: 600;
+}

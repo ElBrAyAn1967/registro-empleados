@@ -1,0 +1,9 @@
+<!-- Recibe, delega y responde. No ve al Dominio; a la Infraestructura solo la conecta al arrancar. -->
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="../RegistroEmpleados.Aplicacion/RegistroEmpleados.Aplicacion.csproj" />
+    <ProjectReference Include="../RegistroEmpleados.Infraestructura/RegistroEmpleados.Infraestructura.csproj" />
+  </ItemGroup>
+
+</Project>

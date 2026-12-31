@@ -1,0 +1,31 @@
+<Solution>
+  <Folder Name="/base-de-datos/">
+    <File Path="base-de-datos/01-esquema-y-datos.sql" />
+    <File Path="base-de-datos/02-usuario-aplicacion.sql" />
+    <File Path="base-de-datos/RegistroEmpleados.bak" />
+  </Folder>
+  <Folder Name="/configuracion/">
+    <File Path=".editorconfig" />
+    <File Path=".github/workflows/pruebas.yml" />
+    <File Path=".gitignore" />
+    <File Path="compose.yaml" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="docker/claves.sh" />
+    <File Path="docker/preparar-base.sh" />
+    <File Path="Dockerfile" />
+    <File Path="global.json" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/pruebas/">
+    <Project Path="pruebas/RegistroEmpleados.Api.Pruebas/RegistroEmpleados.Api.Pruebas.csproj" />
+    <Project Path="pruebas/RegistroEmpleados.Integracion/RegistroEmpleados.Integracion.csproj" />
+    <Project Path="pruebas/RegistroEmpleados.Unitarias/RegistroEmpleados.Unitarias.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/RegistroEmpleados.Dominio/RegistroEmpleados.Dominio.csproj" />
+    <Project Path="src/RegistroEmpleados.Aplicacion/RegistroEmpleados.Aplicacion.csproj" />
+    <Project Path="src/RegistroEmpleados.Infraestructura/RegistroEmpleados.Infraestructura.csproj" />
+    <Project Path="src/RegistroEmpleados.Api/RegistroEmpleados.Api.csproj" />
+  </Folder>
+</Solution>

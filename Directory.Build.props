@@ -1,0 +1,36 @@
+<!-- Reglas comunes: cada proyecto las recibe sin repetirlas. -->
+<Project>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!-- Calidad: una advertencia detiene la compilación. El nivel es fijo para que un SDK más nuevo no agregue reglas. -->
+  <PropertyGroup>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>10.0-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Lo pide la regla que detecta «using» sin usar. No se exige documentar cada miembro público (CS1591). -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <!-- Capas: cada proyecto solo ve a los que declara, nunca a través de otro. -->
+  <PropertyGroup>
+    <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
+  </PropertyGroup>
+
+  <!--
+    Seguridad: se revisan los paquetes propios y los que ellos traen. Un fallo publicado después de la entrega avisa,
+    pero no impide compilar. Antes de entregar se exige que no haya ninguno: dotnet build -p:RevisionEstricta=true
+  -->
+  <PropertyGroup>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+    <WarningsNotAsErrors Condition="'$(RevisionEstricta)' != 'true'">$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904;NU1905</WarningsNotAsErrors>
+  </PropertyGroup>
+
+</Project>

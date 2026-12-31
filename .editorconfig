@@ -1,0 +1,69 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+max_line_length = 120
+
+[*.{json,yaml,yml,xml,csproj,props,slnx,ts,tsx,css,html}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+# Con la marca BOM, SSMS y sqlcmd leen bien los acentos en Windows.
+[*.sql]
+charset = utf-8-bom
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_using_directive_placement = outside_namespace:warning
+csharp_prefer_braces = true:warning
+csharp_style_var_when_type_is_apparent = true:suggestion
+dotnet_sort_system_directives_first = true
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
+dotnet_style_readonly_field = true:warning
+
+# Las reglas de arriba guían al editor; la compilación solo obedece las que llevan su código aquí.
+# Llaves, visibilidad escrita, campos de solo lectura y nombres.
+dotnet_diagnostic.IDE0011.severity = warning
+dotnet_diagnostic.IDE0040.severity = warning
+dotnet_diagnostic.IDE0044.severity = warning
+dotnet_diagnostic.IDE1006.severity = warning
+
+# «using» sin usar, código inalcanzable y miembros privados que nadie llama.
+dotnet_diagnostic.IDE0005.severity = warning
+dotnet_diagnostic.IDE0035.severity = warning
+dotnet_diagnostic.IDE0051.severity = warning
+dotnet_diagnostic.IDE0052.severity = warning
+dotnet_diagnostic.IDE0161.severity = warning
+
+# Los campos privados empiezan con guion bajo: _repositorio.
+dotnet_naming_rule.campos_privados.symbols = campos_privados
+dotnet_naming_rule.campos_privados.style = guion_bajo
+dotnet_naming_rule.campos_privados.severity = warning
+dotnet_naming_symbols.campos_privados.applicable_kinds = field
+dotnet_naming_symbols.campos_privados.applicable_accessibilities = private
+dotnet_naming_style.guion_bajo.required_prefix = _
+dotnet_naming_style.guion_bajo.capitalization = camel_case
+
+# Las constantes privadas van en PascalCase: LargoMaximo.
+dotnet_naming_rule.constantes_privadas.symbols = constantes_privadas
+dotnet_naming_rule.constantes_privadas.style = pascal
+dotnet_naming_rule.constantes_privadas.severity = warning
+dotnet_naming_symbols.constantes_privadas.applicable_kinds = field
+dotnet_naming_symbols.constantes_privadas.applicable_accessibilities = private
+dotnet_naming_symbols.constantes_privadas.required_modifiers = const
+dotnet_naming_style.pascal.capitalization = pascal_case
+
+# Las pruebas se nombran como frases: Telefono_ConLetras_SeRechaza.
+[pruebas/**.cs]
+dotnet_diagnostic.CA1707.severity = none
+
+# Las pruebas arman consultas con nombres propios, nunca con lo que escribe una persona.
+[pruebas/RegistroEmpleados.Integracion/**.cs]
+dotnet_diagnostic.CA2100.severity = none

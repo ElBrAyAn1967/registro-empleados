@@ -1,0 +1,13 @@
+<!-- Habla con SQL Server y cumple lo que la Aplicación pide. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../RegistroEmpleados.Aplicacion/RegistroEmpleados.Aplicacion.csproj" />
+    <ProjectReference Include="../RegistroEmpleados.Dominio/RegistroEmpleados.Dominio.csproj" />
+  </ItemGroup>
+
+</Project>

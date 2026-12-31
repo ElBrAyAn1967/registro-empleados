@@ -1,0 +1,3 @@
+<!-- Qué es un empleado válido. No depende de ningún otro proyecto. -->
+<Project Sdk="Microsoft.NET.Sdk">
+</Project>

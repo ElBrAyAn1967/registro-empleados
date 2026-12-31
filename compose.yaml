@@ -1,0 +1,124 @@
+# Levanta todo:         docker compose up --build      y luego http://localhost:8080
+# Apaga y conserva:     docker compose down
+# Apaga y borra todo:   docker compose down --volumes
+#
+# Si el puerto 8080 está ocupado, defina la variable PUERTO con otro.
+name: registro-empleados
+
+# Lo que comparten los programas propios: sin privilegios, y sin poder modificar sus propios archivos.
+x-restringido: &restringido
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  read_only: true
+
+x-preparacion: &preparacion
+  <<: *restringido
+  image: registro-empleados-preparacion
+  build:
+    context: .
+    target: preparacion
+  platform: linux/amd64
+
+services:
+  claves:
+    <<: *preparacion
+    entrypoint: [bash, /guiones/claves.sh]
+    user: root
+    network_mode: none
+    volumes:
+      - clave-administrador:/claves/administrador
+      - clave-aplicacion:/claves/aplicacion
+
+  base:
+    image: mcr.microsoft.com/mssql/server:2022-CU28-GDR1-ubuntu-22.04
+    platform: linux/amd64
+    entrypoint:
+      - bash
+      - -c
+      - MSSQL_SA_PASSWORD=$$(cat /claves/administrador/clave) exec /opt/mssql/bin/launch_sqlservr.sh /opt/mssql/bin/sqlservr
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_MEMORY_LIMIT_MB: "2048"
+      TZ: America/Mexico_City
+    security_opt: ["no-new-privileges:true"]
+    networks: [interna]
+    volumes:
+      - datos:/var/opt/mssql
+      - clave-administrador:/claves/administrador:ro
+    healthcheck:
+      # SQL Server contesta antes de terminar de abrir sus bases. Está listo cuando ninguna tiene collation_name en NULL.
+      test:
+        - CMD-SHELL
+        - >-
+          SQLCMDPASSWORD=$$(cat /claves/administrador/clave)
+          /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -Q
+          "IF EXISTS (SELECT 1 FROM sys.databases WHERE state <> 0 OR collation_name IS NULL) THROW 50000, 'Abriendo', 1"
+          > /dev/null
+      interval: 3s
+      timeout: 5s
+      retries: 40
+    depends_on:
+      claves:
+        condition: service_completed_successfully
+
+  preparar-base:
+    <<: *preparacion
+    entrypoint: [bash, /guiones/preparar-base.sh]
+    networks: [interna]
+    volumes:
+      - clave-administrador:/claves/administrador:ro
+      - clave-aplicacion:/claves/aplicacion:ro
+    depends_on:
+      base:
+        condition: service_healthy
+
+  api:
+    <<: *restringido
+    image: registro-empleados-api
+    build:
+      context: .
+      target: api
+    entrypoint:
+      - bash
+      - -c
+      - >-
+        ConnectionStrings__RegistroEmpleados="Server=base;Database=RegistroEmpleados;User Id=registro_empleados_app;Password=$$(cat /claves/aplicacion/clave);TrustServerCertificate=True"
+        exec dotnet RegistroEmpleados.Api.dll
+    environment:
+      # «Hoy» es el día en México, no en Londres.
+      TZ: America/Mexico_City
+      DOTNET_EnableDiagnostics: "0"
+    networks: [interna, publica]
+    ports:
+      # Con 127.0.0.1, solo esta máquina puede entrar.
+      - 127.0.0.1:${PUERTO:-8080}:8080
+    volumes:
+      - clave-aplicacion:/claves/aplicacion:ro
+    healthcheck:
+      # La imagen no trae curl; bash puede hacer la misma pregunta.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/8080
+          && printf 'GET /salud/lista HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          && head -1 <&3 | grep -q ' 200 '
+      interval: 5s
+      timeout: 6s
+      retries: 6
+    depends_on:
+      preparar-base:
+        condition: service_completed_successfully
+
+networks:
+  # La base no tiene salida a internet ni se puede alcanzar desde fuera de Docker.
+  interna:
+    internal: true
+  publica:
+
+volumes:
+  datos:
+  clave-administrador:
+  clave-aplicacion:

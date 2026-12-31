@@ -1,0 +1,28 @@
+# Compilación y pruebas
+bin/
+obj/
+TestResults/
+node_modules/
+dist/
+
+# Editores
+.vs/
+.idea/
+.vscode/
+*.user
+
+# Secretos: solo se comparte el ejemplo
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+*.pfx
+*.key
+
+# Archivos que se arman para la entrega
+/entrega/
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log

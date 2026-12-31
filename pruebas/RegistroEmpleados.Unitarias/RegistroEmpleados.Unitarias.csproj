@@ -1,0 +1,18 @@
+<!-- Reglas y operaciones, sin base de datos ni red. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/RegistroEmpleados.Aplicacion/RegistroEmpleados.Aplicacion.csproj" />
+    <ProjectReference Include="../../src/RegistroEmpleados.Dominio/RegistroEmpleados.Dominio.csproj" />
+  </ItemGroup>
+
+</Project>
